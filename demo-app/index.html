@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo shop</title>
+<style>body{font:16px/1.5 system-ui;max-width:420px;margin:40px auto;padding:0 16px}label,button,input{display:block;margin:8px 0;font:inherit}[hidden]{display:none}</style>
+</head>
+<body>
+<h1>Demo shop</h1>
+<form id="login">
+  <label>Username <input name="user" autocomplete="off"></label>
+  <label>Password <input name="pass" type="password"></label>
+  <button>Log in</button>
+  <p role="alert" id="msg"></p>
+</form>
+<section id="shop" hidden>
+  <h2>Your cart</h2>
+  <p>Items: <span data-testid="count">0</span></p>
+  <p>Total: <span data-testid="total">0</span></p>
+  <button id="add">Add notebook (500)</button>
+  <label>Coupon <input id="coupon"></label>
+  <button id="apply">Apply coupon</button>
+</section>
+<script>
+const BUGS = __BUGS__;
+const $ = (s) => document.querySelector(s);
+let attempts = 0, items = 0, discount = 0;
+
+$('#login').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const { user, pass } = e.target.elements;
+  if (attempts >= 3 && !BUGS) return;            // Bug 1: the account never locks
+  if (!user.value || !pass.value) { $('#msg').textContent = 'Enter a username and password'; return; }
+  if (user.value === 'demo' && pass.value === 'demo123') {
+    $('#login').hidden = true; $('#shop').hidden = false; return;
+  }
+  attempts++;
+  $('#msg').textContent = attempts >= 3 && !BUGS ? 'Account locked' : 'Wrong username or password';
+});
+
+function draw() {
+  const full = items * 500;
+  // Bug 2: takes 10 off instead of 10 percent
+  const total = !discount ? full : BUGS ? full - 10 : full * 0.9;
+  $('[data-testid=count]').textContent = items;
+  $('[data-testid=total]').textContent = total;
+}
+$('#add').onclick = () => { items++; draw(); };
+$('#apply').onclick = () => { discount = $('#coupon').value === 'SAVE10' ? 10 : 0; draw(); };
+</script>
+</body>
+</html>
