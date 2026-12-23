@@ -1,0 +1,16 @@
+{
+  "name": "ai-test-report-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright test results, summarised by an AI agent in n8n and sent to Slack",
+  "scripts": {
+    "demo": "node demo-app/server.js",
+    "test": "playwright test",
+    "test:unit": "node --test unit/parse-report.test.js",
+    "report": "node --env-file=.env scripts/send-report.js",
+    "report:preview": "node scripts/send-report.js --preview"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}
